@@ -100,5 +100,5 @@ app.post('/sugar-webhook', async (req, res) => {
     res.status(500).send(err.message);
   }
 });
-
-app.listen(3000, () => console.log("Middleware listening on port 3000"));
+const PORT = process.env.PORT
+app.listen(3000 || PORT, () => console.log("Middleware listening on port 3000"));

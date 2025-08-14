@@ -169,7 +169,8 @@ app.get('/customer/:name', async (req, res) => {
 // Webhook to receive SugarCRM account creation
 app.post('/sugar-webhook', async (req, res) => {
   try {
-    const accountName = req.body.name;
+    console.log(req.body)
+    const accountName = req.body.data.name;
     if (!accountName) {
       return res.status(400).send("Missing accountName");
     }

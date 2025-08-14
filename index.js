@@ -119,7 +119,7 @@ app.get('/customers', async (req, res) => {
     }
 
     const data = await response.json();
-    res.json(data);
+    return res.json(data);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Error fetching customers from QuickBooks' });
@@ -158,7 +158,7 @@ app.get('/customer/:name', async (req, res) => {
     }
 
     const data = await response.json();
-    res.json(data);
+    return res.json(data);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Error fetching customer from QuickBooks' });
@@ -174,7 +174,7 @@ app.post('/sugar-webhook', async (req, res) => {
       return res.status(400).send("Missing accountName");
     }
     await createCustomerInQuickBooks(accountName);
-    res.status(200).send("Customer created in QuickBooks");
+    return res.status(200).send("Customer created in QuickBooks");
   } catch (err) {
     console.error(err);
     res.status(500).send(err.message);

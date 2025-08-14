@@ -85,11 +85,91 @@ async function createCustomerInQuickBooks(accountName) {
   const data = await res.json();
   console.log("Customer created:", data);
 }
+;
+
+// New endpoint to list customers from QuickBooks
+app.get('/customers', async (req, res) => {
+  try {
+    let accessToken = await refreshAccessToken();
+    accessToken = getToken()
+    const realmId = process.env.QBO_REALM_ID; // Set in your env vars
+
+    if (!accessToken) {
+      return res.status(401).json({ error: 'Access token not set. Please authenticate first.' });
+    }
+
+    if (!realmId) {
+      return res.status(400).json({ error: 'QuickBooks Realm ID not configured.' });
+    }
+
+    const url = `https://sandbox-quickbooks.api.intuit.com/v3/company/${realmId}/query?query=select%20*%20from%20Customer`;
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${accessToken.accessToken}`,
+        'Accept': 'application/json',
+        'Content-Type': 'application/text'
+      }
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      return res.status(response.status).send(errorText);
+    }
+
+    const data = await response.json();
+    res.json(data);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error fetching customers from QuickBooks' });
+  }
+});
+
+// Get one customer
+app.get('/customer/:name', async (req, res) => {
+  try {
+    let accessToken = await refreshAccessToken()
+    accessToken = getToken();
+    const realmId = process.env.QBO_REALM_ID;
+    const customerName = encodeURIComponent(req.params.name);
+
+    if (!accessToken) {
+      return res.status(401).json({ error: 'Access token not set. Please authenticate first.' });
+    }
+    if (!realmId) {
+      return res.status(400).json({ error: 'QuickBooks Realm ID not configured.' });
+    }
+
+    const url = `https://sandbox-quickbooks.api.intuit.com/v3/company/${realmId}/query?query=select%20*%20from%20Customer%20where%20DisplayName%20='${customerName}'`;
+
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${accessToken.accessToken}`,
+        'Accept': 'application/json',
+        'Content-Type': 'application/text'
+      }
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      return res.status(response.status).send(errorText);
+    }
+
+    const data = await response.json();
+    res.json(data);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Error fetching customer from QuickBooks' });
+  }
+});
+
 
 // Webhook to receive SugarCRM account creation
 app.post('/sugar-webhook', async (req, res) => {
   try {
-    const accountName = req.body.accountName;
+    const accountName = req.body.name;
     if (!accountName) {
       return res.status(400).send("Missing accountName");
     }
